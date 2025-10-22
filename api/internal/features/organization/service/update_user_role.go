@@ -1,13 +1,9 @@
 package service
 
 import (
-	"fmt"
-
 	"github.com/google/uuid"
 	"github.com/raghavyuva/nixopus-api/internal/features/logger"
 	"github.com/raghavyuva/nixopus-api/internal/features/organization/types"
-	"github.com/raghavyuva/nixopus-api/internal/features/supertokens"
-	"github.com/supertokens/supertokens-golang/recipe/userroles"
 )
 
 func (o *OrganizationService) UpdateUserRole(request *types.UpdateUserRoleRequest) error {
@@ -31,45 +27,7 @@ func (o *OrganizationService) UpdateUserRole(request *types.UpdateUserRoleReques
 		return types.ErrUserNotInOrganization
 	}
 
-	if existingUser.SupertokensUserID != "" {
-		oldRoleName := fmt.Sprintf("orgid_%s_admin", request.OrganizationID)
-		if _, err := userroles.RemoveUserRole("public", existingUser.SupertokensUserID, oldRoleName, nil); err != nil {
-			o.logger.Log(logger.Warning, "failed to remove old SuperTokens role", err.Error())
-		}
-
-		oldRoleName = fmt.Sprintf("orgid_%s_member", request.OrganizationID)
-		if _, err := userroles.RemoveUserRole("public", existingUser.SupertokensUserID, oldRoleName, nil); err != nil {
-			o.logger.Log(logger.Warning, "failed to remove old SuperTokens role", err.Error())
-		}
-
-		oldRoleName = fmt.Sprintf("orgid_%s_viewer", request.OrganizationID)
-		if _, err := userroles.RemoveUserRole("public", existingUser.SupertokensUserID, oldRoleName, nil); err != nil {
-			o.logger.Log(logger.Warning, "failed to remove old SuperTokens role", err.Error())
-		}
-
-		newRoleName := fmt.Sprintf("orgid_%s_%s", request.OrganizationID, request.Role)
-		var permissions []string
-		switch request.Role {
-		case "admin":
-			permissions = supertokens.GetAdminPermissions()
-		case "member":
-			permissions = supertokens.GetMemberPermissions()
-		case "viewer":
-			permissions = supertokens.GetViewerPermissions()
-		default:
-			permissions = supertokens.GetViewerPermissions()
-		}
-
-		if _, err := userroles.CreateNewRoleOrAddPermissions(newRoleName, permissions, nil); err != nil {
-			o.logger.Log(logger.Error, "failed to create SuperTokens role", err.Error())
-			return types.ErrFailedToUpdateUserRole
-		}
-
-		if _, err := userroles.AddRoleToUser("public", existingUser.SupertokensUserID, newRoleName, nil); err != nil {
-			o.logger.Log(logger.Error, "failed to assign SuperTokens role", err.Error())
-			return types.ErrFailedToUpdateUserRole
-		}
-	}
+	// Role management is now handled by Zitadel.
 
 	if err := o.cache.InvalidateOrgMembership(o.Ctx, request.UserID, request.OrganizationID); err != nil {
 		o.logger.Log(logger.Error, "failed to invalidate organization membership cache", err.Error())

@@ -4,6 +4,7 @@ import (
 	"net/http"
 
 	"github.com/go-fuego/fuego"
+	"github.com/golang-jwt/jwt"
 	"github.com/raghavyuva/nixopus-api/internal/features/logger"
 	"github.com/raghavyuva/nixopus-api/internal/features/organization/types"
 	shared_types "github.com/raghavyuva/nixopus-api/internal/types"
@@ -23,7 +24,15 @@ func (c *OrganizationsController) GetOrganizationUsers(f fuego.ContextWithBody[G
 			Status: http.StatusBadRequest,
 		}
 	}
-	users, err := c.service.GetOrganizationUsersWithRoles(id)
+
+	claims := r.Context().Value(shared_types.UserContextKey).(*jwt.MapClaims)
+	roles := (*claims)["urn:zitadel:iam:org:project:roles"].(map[string]interface{})
+	var userRoles []string
+	for role := range roles {
+		userRoles = append(userRoles, role)
+	}
+
+	users, err := c.service.GetOrganizationUsersWithRoles(id, userRoles)
 	if err != nil {
 		return nil, fuego.HTTPError{
 			Err:    err,

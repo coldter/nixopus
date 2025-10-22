@@ -24,7 +24,24 @@ This guide provides detailed instructions for contributing to the Nixopus fronte
    yarn install
    ```
 
-3. **Running the Development Server**
+3. **Authentication Setup**
+
+   Nixopus uses NextAuth.js for authentication with Zitadel. You'll need to configure the Zitadel provider in your `.env.local` file:
+
+   ```bash
+   # In your view/.env.local file
+   ZITADEL_CLIENT_ID="your-client-id"
+   ZITADEL_CLIENT_SECRET="your-client-secret"
+   ZITADEL_ISSUER="your-zitadel-issuer"
+   ```
+
+   You will also need to create a `NEXTAUTH_SECRET` environment variable. You can generate a suitable secret with the following command:
+
+   ```bash
+   openssl rand -base64 32
+   ```
+
+4. **Running the Development Server**
 
    ```bash
    cd view

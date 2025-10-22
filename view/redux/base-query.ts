@@ -8,7 +8,7 @@ import {
   retry
 } from '@reduxjs/toolkit/query/react';
 import { Mutex } from 'async-mutex';
-import { getAccessToken } from 'supertokens-auth-react/recipe/session';
+import { getAccessToken } from '@zitadel/react';
 
 const mutex = new Mutex();
 const MAX_RETRIES = 1;
@@ -27,7 +27,7 @@ const customBaseQuery: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQueryEr
   const baseQuery = fetchBaseQuery({
     baseUrl: currentBaseUrl,
     prepareHeaders: async (headers, { getState, endpoint }) => {
-      const token = await getAccessToken();  
+      const token = getAccessToken();
       const organizationId =
         (getState() as RootState).user.activeOrganization?.id ||
         (getState() as RootState).auth.user?.organization_users?.[0]?.organization_id;

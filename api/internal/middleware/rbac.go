@@ -1,192 +1,123 @@
 package middleware
 
 import (
-	"fmt"
+	"context"
 	"net/http"
 	"strings"
 
 	appStorage "github.com/raghavyuva/nixopus-api/internal/storage"
+	"github.com/raghavyuva/nixopus-api/internal/types"
 	"github.com/raghavyuva/nixopus-api/internal/utils"
-
-	"github.com/supertokens/supertokens-golang/recipe/session"
-	"github.com/supertokens/supertokens-golang/recipe/session/claims"
-	"github.com/supertokens/supertokens-golang/recipe/session/sessmodels"
-	"github.com/supertokens/supertokens-golang/recipe/userroles/userrolesclaims"
-	"github.com/supertokens/supertokens-golang/supertokens"
+	"github.com/zitadel/zitadel-go/v2/pkg/authentication"
+	"github.com/zitadel/zitadel-go/v2/pkg/zitadel"
 )
 
-// RBACMiddleware validates SuperTokens permission claims for the given resource based on HTTP method.
-// It extracts organization ID from header and validates permissions only for organization-specific roles.
 func RBACMiddleware(next http.Handler, _ *appStorage.App, resource string) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		requiredAction := getActionFromMethod(r.Method)
 		requiredPermission := resource + ":" + requiredAction
 
-		// Extract organization ID from header
 		organizationID := r.Header.Get("X-Organization-Id")
 		if organizationID == "" {
 			utils.SendErrorResponse(w, "Organization ID is required", http.StatusBadRequest)
 			return
 		}
 
-		handler := session.VerifySession(&sessmodels.VerifySessionOptions{
-			OverrideGlobalClaimValidators: func(globalClaimValidators []claims.SessionClaimValidator, sessionContainer sessmodels.SessionContainer, userContext supertokens.UserContext) ([]claims.SessionClaimValidator, error) {
-				//custom validator that checks organization specific permissions
-				orgPermissionValidator := claims.SessionClaimValidator{
-					ID: "org-permission-validator",
-					Validate: func(payload map[string]interface{}, userContext supertokens.UserContext) claims.ClaimValidationResult {
-						// Ensure claims are fetched and set in the session
-						if err := sessionContainer.FetchAndSetClaim(userrolesclaims.UserRoleClaim); err != nil {
-							return claims.ClaimValidationResult{
-								IsValid: false,
-								Reason:  fmt.Sprintf("failed to fetch user roles: %v", err),
-							}
-						}
+		authHeader := r.Header.Get("Authorization")
+		if authHeader == "" {
+			utils.SendErrorResponse(w, "missing authorization header", http.StatusUnauthorized)
+			return
+		}
 
-						if err := sessionContainer.FetchAndSetClaim(userrolesclaims.PermissionClaim); err != nil {
-							return claims.ClaimValidationResult{
-								IsValid: false,
-								Reason:  fmt.Sprintf("failed to fetch permissions: %v", err),
-							}
-						}
+		parts := strings.Split(authHeader, " ")
+		if len(parts) != 2 || strings.ToLower(parts[0]) != "bearer" {
+			utils.SendErrorResponse(w, "invalid authorization header", http.StatusUnauthorized)
+			return
+		}
+		token := parts[1]
 
-						// Get user roles from session
-						userRolesResult, err := session.GetClaimValue(sessionContainer.GetHandle(), userrolesclaims.UserRoleClaim)
-						if err != nil {
-							return claims.ClaimValidationResult{
-								IsValid: false,
-								Reason:  fmt.Sprintf("failed to get user roles: %v", err),
-							}
-						}
+		ctx := r.Context()
+		claims, err := authentication.Introspect(ctx, zitadel.Default, token)
+		if err != nil {
+			utils.SendErrorResponse(w, "invalid token", http.StatusUnauthorized)
+			return
+		}
 
-						// Get permissions claim
-						permissionsResult, err := session.GetClaimValue(sessionContainer.GetHandle(), userrolesclaims.PermissionClaim)
-						if err != nil {
-							return claims.ClaimValidationResult{
-								IsValid: false,
-								Reason:  fmt.Sprintf("failed to get permissions: %v", err),
-							}
-						}
-
-						// Extract actual claim values from the result
-						var userRolesClaim interface{}
-						var permissionsClaim interface{}
-
-						if userRolesResult.OK != nil {
-							userRolesClaim = userRolesResult.OK
-						} else {
-							return claims.ClaimValidationResult{
-								IsValid: false,
-								Reason:  "user roles claim not found in session",
-							}
-						}
-
-						if permissionsResult.OK != nil {
-							permissionsClaim = permissionsResult.OK
-						} else {
-							return claims.ClaimValidationResult{
-								IsValid: false,
-								Reason:  "permissions claim not found in session",
-							}
-						}
-
-						// Filter roles to only include organization-specific roles
-						orgSpecificRoles := filterOrganizationRoles(userRolesClaim, organizationID)
-
-						if len(orgSpecificRoles) == 0 {
-							return claims.ClaimValidationResult{
-								IsValid: false,
-								Reason:  fmt.Sprintf("user has no roles for organization %s", organizationID),
-							}
-						}
-
-						// Check if user has the required permission for this organization
-						hasPermission := checkOrganizationPermission(permissionsClaim, requiredPermission, organizationID)
-						if !hasPermission {
-							return claims.ClaimValidationResult{
-								IsValid: false,
-								Reason:  fmt.Sprintf("user lacks permission %s for organization %s", requiredPermission, organizationID),
-							}
-						}
-
-						return claims.ClaimValidationResult{
-							IsValid: true,
-						}
-					},
-				}
-
-				globalClaimValidators = append(globalClaimValidators, orgPermissionValidator)
-				return globalClaimValidators, nil
-			},
-		}, func(w http.ResponseWriter, r *http.Request) { next.ServeHTTP(w, r) })
-
-		handler.ServeHTTP(w, r)
+		roles := claims.GetRoles()
+		if hasPermission(roles, organizationID, requiredPermission) {
+			next.ServeHTTP(w, r)
+		} else {
+			utils.SendErrorResponse(w, "permission denied", http.StatusForbidden)
+		}
 	})
 }
 
-// filterOrganizationRoles filters user roles to only include organization-specific roles
-func filterOrganizationRoles(userRolesClaim interface{}, organizationID string) []string {
-	var orgSpecificRoles []string
-
-	if userRolesClaim == nil {
-		return orgSpecificRoles
-	}
-
-	wrappedClaim := userRolesClaim.(*struct{ Value interface{} })
-	actualRoles := wrappedClaim.Value
-
-	switch roles := actualRoles.(type) {
-	case []interface{}:
-		for _, role := range roles {
-			if roleStr, ok := role.(string); ok {
-				if strings.HasPrefix(roleStr, "orgid_"+organizationID+"_") {
-					orgSpecificRoles = append(orgSpecificRoles, roleStr)
-				}
-			}
-		}
-	case []string:
-		for _, role := range roles {
-			if strings.HasPrefix(role, "orgid_"+organizationID+"_") {
-				orgSpecificRoles = append(orgSpecificRoles, role)
-			}
-		}
-	}
-
-	return orgSpecificRoles
-}
-
-// checkOrganizationPermission checks if the user has the required permission for the organization
-func checkOrganizationPermission(permissionsClaim interface{}, requiredPermission, organizationID string) bool {
-	if permissionsClaim == nil {
+func hasPermission(roles map[string]interface{}, organizationID, requiredPermission string) bool {
+	orgRoles, ok := roles[organizationID].(map[string]interface{})
+	if !ok {
 		return false
 	}
 
-	// Extract permissions from the wrapped claim structure
-	wrappedClaim := permissionsClaim.(*struct{ Value interface{} })
-	actualPermissions := wrappedClaim.Value
-
-	// Handle different possible claim structures
-	switch permissions := actualPermissions.(type) {
-	case []interface{}:
-		for _, perm := range permissions {
-			if permStr, ok := perm.(string); ok {
-				if permStr == requiredPermission {
-					return true
-				}
-			}
+	for _, role := range orgRoles {
+		roleMap, ok := role.(map[string]interface{})
+		if !ok {
+			continue
 		}
-	case []string:
-		for _, perm := range permissions {
-			if perm == requiredPermission {
+		roleName, ok := roleMap["role"].(string)
+		if !ok {
+			continue
+		}
+
+		permissions := getPermissionsForRole(roleName)
+		for _, p := range permissions {
+			if p == requiredPermission {
 				return true
 			}
 		}
 	}
-
 	return false
 }
 
-// getActionFromMethod maps HTTP methods to permission actions
+func getPermissionsForRole(role string) []string {
+	// This is a simplified mapping. In a real-world scenario, you would fetch this from a database or a config file.
+	rolePermissions := map[string][]string{
+		"admin": {
+			"user:create", "user:read", "user:update", "user:delete",
+			"organization:create", "organization:read", "organization:update", "organization:delete",
+			"role:create", "role:read", "role:update", "role:delete",
+			"permission:create", "permission:read", "permission:update", "permission:delete",
+			"domain:create", "domain:read", "domain:update", "domain:delete",
+			"github-connector:create", "github-connector:read", "github-connector:update", "github-connector:delete",
+			"notification:create", "notification:read", "notification:update", "notification:delete",
+			"file-manager:create", "file-manager:read", "file-manager:update", "file-manager:delete",
+			"deploy:create", "deploy:read", "deploy:update", "deploy:delete",
+			"container:create", "container:read", "container:update", "container:delete",
+			"audit:create", "audit:read", "audit:update", "audit:delete",
+			"terminal:create", "terminal:read", "terminal:update", "terminal:delete",
+			"feature_flags:read", "feature_flags:update",
+			"dashboard:read", "extension:read", "extension:create", "extension:update", "extension:delete",
+		},
+		"member": {
+			"user:read", "user:update",
+			"organization:read", "organization:update",
+			"container:read",
+			"audit:read",
+			"domain:read",
+			"notification:read",
+			"file-manager:read",
+			"deploy:read",
+			"feature_flags:read",
+			"dashboard:read",
+			"extension:read",
+		},
+		"viewer": {
+			"user:read", "organization:read", "container:read", "audit:read", "domain:read", "notification:read", "file-manager:read", "deploy:read", "feature_flags:read", "dashboard:read",
+			"extension:read",
+		},
+	}
+	return rolePermissions[role]
+}
+
 func getActionFromMethod(method string) string {
 	switch method {
 	case http.MethodGet:

@@ -1,44 +1,43 @@
 package realtime
 
 import (
+	"context"
 	"fmt"
 	"net/http"
 
+	"github.com/coreos/go-oidc/v3/oidc"
+	"github.com/raghavyuva/nixopus-api/internal/config"
 	user_storage "github.com/raghavyuva/nixopus-api/internal/features/auth/storage"
 	"github.com/raghavyuva/nixopus-api/internal/types"
-	session "github.com/supertokens/supertokens-golang/recipe/session"
 )
 
-// verifyToken verifies the SuperTokens session token and returns the user if the token is valid.
+// verifyToken verifies the Zitadel session token and returns the user if the token is valid.
 //
 // Parameters:
 //
-//	tokenString - the SuperTokens session token string to verify.
+//	tokenString - the Zitadel session token string to verify.
 //
 // Returns:
 //   - the user if the token is valid.
 //   - an error if the token is invalid.
 func (s *SocketServer) verifyToken(tokenString string) (*types.User, error) {
-	// Create a mock request with the token to verify the session
-	req, _ := http.NewRequest("GET", "/", nil)
-	req.Header.Set("Authorization", "Bearer "+tokenString)
+	provider, err := oidc.NewProvider(context.Background(), config.AppConfig.Zitadel.Issuer)
+	if err != nil {
+		return nil, fmt.Errorf("failed to create oidc provider: %v", err)
+	}
 
-	var user *types.User
-	var err error
+	verifier := provider.Verifier(&oidc.Config{ClientID: config.AppConfig.Zitadel.ClientID})
 
-	session.VerifySession(nil, func(w http.ResponseWriter, r *http.Request) {
-		sessionContainer := session.GetSessionFromRequestContext(r.Context())
-		userID := sessionContainer.GetUserID()
-		userStorage := user_storage.UserStorage{
-			DB:  s.db,
-			Ctx: s.ctx,
-		}
-		user, err = userStorage.FindUserBySupertokensID(userID)
-		if err != nil {
-			fmt.Printf("Error finding user: %v\n", err)
-		}
-	}).ServeHTTP(nil, req)
+	idToken, err := verifier.Verify(context.Background(), tokenString)
+	if err != nil {
+		return nil, fmt.Errorf("invalid token: %v", err)
+	}
 
+	userStorage := user_storage.UserStorage{
+		DB:  s.db,
+		Ctx: s.ctx,
+	}
+	user, err := userStorage.FindUserByZitadelID(idToken.Subject)
 	if err != nil {
 		return nil, fmt.Errorf("user not found: %v", err)
 	}

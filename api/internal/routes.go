@@ -30,11 +30,10 @@ import (
 	organization "github.com/raghavyuva/nixopus-api/internal/features/organization/controller"
 	organization_service "github.com/raghavyuva/nixopus-api/internal/features/organization/service"
 	organization_storage "github.com/raghavyuva/nixopus-api/internal/features/organization/storage"
-
-	"github.com/raghavyuva/nixopus-api/internal/features/supertokens"
 	update "github.com/raghavyuva/nixopus-api/internal/features/update/controller"
 	update_service "github.com/raghavyuva/nixopus-api/internal/features/update/service"
 	user "github.com/raghavyuva/nixopus-api/internal/features/user/controller"
+	"github.com/raghavyuva/nixopus-api/internal/features/oidc"
 	"github.com/raghavyuva/nixopus-api/internal/middleware"
 	"github.com/raghavyuva/nixopus-api/internal/realtime"
 	"github.com/raghavyuva/nixopus-api/internal/storage"
@@ -59,8 +58,6 @@ func NewRouter(app *storage.App) *Router {
 }
 
 func (router *Router) Routes() {
-	// Initialize SuperTokens authentication system
-	supertokens.Init(router.app)
 	err := godotenv.Load()
 	if err != nil {
 		log.Fatal("Error loading .env file")
@@ -75,7 +72,6 @@ func (router *Router) Routes() {
 	l := logger.NewLogger()
 	server := fuego.NewServer(
 		fuego.WithGlobalMiddlewares(
-			middleware.SupertokensCorsMiddleware,
 			middleware.RecoveryMiddleware,
 			middleware.CorsMiddleware,
 			middleware.LoggingMiddleware,
@@ -118,13 +114,17 @@ func (router *Router) Routes() {
 	router.AuthRoutes(authController, authGroup)
 
 	// Auth middleware for development environment will be bypassed for swagger UI
+	oidcProvider, err := oidc.New()
+	if err != nil {
+		log.Fatalf("failed to create oidc provider: %v", err)
+	}
 	fuego.Use(server, func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			if config.AppConfig.App.Environment == "development" && strings.HasPrefix(r.URL.Path, "/swagger") {
 				next.ServeHTTP(w, r)
 				return
 			}
-			middleware.AuthMiddleware(next, router.app, router.cache).ServeHTTP(w, r)
+			middleware.AuthMiddleware(next, router.app, router.cache, authService, oidcProvider).ServeHTTP(w, r)
 		})
 	})
 

@@ -1,12 +1,9 @@
 package service
 
 import (
-	"fmt"
-
 	"github.com/google/uuid"
 	"github.com/raghavyuva/nixopus-api/internal/features/logger"
 	"github.com/raghavyuva/nixopus-api/internal/features/organization/types"
-	"github.com/supertokens/supertokens-golang/recipe/userroles"
 )
 
 func (o *OrganizationService) RemoveUserFromOrganization(request *types.RemoveUserFromOrganizationRequest) error {
@@ -35,22 +32,7 @@ func (o *OrganizationService) RemoveUserFromOrganization(request *types.RemoveUs
 		return types.ErrFailedToRemoveUserFromOrganization
 	}
 
-	if existingUser.SupertokensUserID != "" {
-		roleName := fmt.Sprintf("orgid_%s_admin", request.OrganizationID)
-		if _, err := userroles.RemoveUserRole("public", existingUser.SupertokensUserID, roleName, nil); err != nil {
-			o.logger.Log(logger.Warning, "failed to remove SuperTokens role", err.Error())
-		}
-
-		roleName = fmt.Sprintf("orgid_%s_member", request.OrganizationID)
-		if _, err := userroles.RemoveUserRole("public", existingUser.SupertokensUserID, roleName, nil); err != nil {
-			o.logger.Log(logger.Warning, "failed to remove SuperTokens role", err.Error())
-		}
-
-		roleName = fmt.Sprintf("orgid_%s_viewer", request.OrganizationID)
-		if _, err := userroles.RemoveUserRole("public", existingUser.SupertokensUserID, roleName, nil); err != nil {
-			o.logger.Log(logger.Warning, "failed to remove SuperTokens role", err.Error())
-		}
-	}
+	// Role management is now handled by Zitadel.
 
 	if err := o.cache.InvalidateOrgMembership(o.Ctx, request.UserID, request.OrganizationID); err != nil {
 		o.logger.Log(logger.Error, "failed to invalidate organization membership cache", err.Error())

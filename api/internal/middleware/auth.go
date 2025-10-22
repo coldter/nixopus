@@ -4,62 +4,57 @@ import (
 	"context"
 	"net/http"
 	"strings"
+
 	"github.com/raghavyuva/nixopus-api/internal/cache"
+	"github.com/raghavyuva/nixopus-api/internal/features/auth/service"
 	user_storage "github.com/raghavyuva/nixopus-api/internal/features/auth/storage"
+	"github.com/raghavyuva/nixopus-api/internal/features/oidc"
 	"github.com/raghavyuva/nixopus-api/internal/storage"
 	"github.com/raghavyuva/nixopus-api/internal/types"
 	"github.com/raghavyuva/nixopus-api/internal/utils"
-	"github.com/supertokens/supertokens-golang/recipe/session"
 )
 
-// AuthMiddleware is a middleware that checks if the request has a valid
-// SuperTokens session. If the session is valid, it adds both the user and
-// the authenticated client to the request context.
-func AuthMiddleware(next http.Handler, app *storage.App, cache *cache.Cache) http.Handler {
-	return session.VerifySession(nil, func(w http.ResponseWriter, r *http.Request) {
+func AuthMiddleware(next http.Handler, app *storage.App, cache *cache.Cache, authService *service.AuthService, oidcProvider *oidc.OIDC) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		authHeader := r.Header.Get("Authorization")
+		if authHeader == "" {
+			utils.SendErrorResponse(w, "missing authorization header", http.StatusUnauthorized)
+			return
+		}
+
+		parts := strings.Split(authHeader, " ")
+		if len(parts) != 2 || strings.ToLower(parts[0]) != "bearer" {
+			utils.SendErrorResponse(w, "invalid authorization header", http.StatusUnauthorized)
+			return
+		}
+		token := parts[1]
+
 		ctx := r.Context()
-
-		// Get the session from the request context
-		sessionContainer := session.GetSessionFromRequestContext(ctx)
-		userID := sessionContainer.GetUserID()
-
-		// Optionally cache can be disabled by setting the X-Disable-Cache header to true
-		disableCache := r.Header.Get("X-Disable-Cache")
-		if disableCache == "true" {
-			cache = nil
+		idToken, err := oidcProvider.Verifier.Verify(ctx, token)
+		if err != nil {
+			utils.SendErrorResponse(w, "invalid token", http.StatusUnauthorized)
+			return
 		}
 
-		// Get user details from database
-		userStorage := user_storage.UserStorage{
-			DB:  app.Store.DB,
-			Ctx: ctx,
+		var claims struct {
+			Email    string `json:"email"`
+			Username string `json:"preferred_username"`
+		}
+		if err := idToken.Claims(&claims); err != nil {
+			utils.SendErrorResponse(w, "failed to parse claims", http.StatusInternalServerError)
+			return
 		}
 
-		var user *types.User
-		var err error
+		userID := idToken.Subject
+		email := claims.Email
+		username := claims.Username
 
-		// Try to get user from cache first
-		if cache != nil {
-			if cachedUser, err := cache.GetUser(ctx, userID); err == nil && cachedUser != nil {
-				user = cachedUser
-			}
+		user, err := authService.CreateOrUpdateUserFromToken(userID, email, username)
+		if err != nil {
+			utils.SendErrorResponse(w, "failed to provision user", http.StatusInternalServerError)
+			return
 		}
 
-		// If not in cache, fetch from database using SuperTokens user ID
-		if user == nil {
-			user, err = userStorage.FindUserBySupertokensID(userID)
-			if err != nil {
-				utils.SendErrorResponse(w, "User not found", http.StatusUnauthorized)
-				return
-			}
-
-			// Cache the user for future requests
-			if cache != nil {
-				cache.SetUser(ctx, user.Email, user)
-			}
-		}
-
-		// TODO: Add 2FA verification logic here (claims has to be sest by overriding supertokens session claims)
 		ctx = context.WithValue(ctx, types.UserContextKey, user)
 
 		if !isAuthEndpoint(r.URL.Path) {
@@ -77,6 +72,7 @@ func AuthMiddleware(next http.Handler, app *storage.App, cache *cache.Cache) htt
 			}
 
 			if !belongsToOrg {
+				userStorage := user_storage.UserStorage{DB: app.Store.DB, Ctx: ctx}
 				belongsToOrg, err = userStorage.UserBelongsToOrganization(user.ID.String(), organizationID)
 				if err != nil {
 					utils.SendErrorResponse(w, "Error verifying organization membership", http.StatusInternalServerError)

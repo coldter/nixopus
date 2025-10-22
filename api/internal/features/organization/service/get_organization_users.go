@@ -4,19 +4,18 @@ import (
 	"github.com/google/uuid"
 	"github.com/raghavyuva/nixopus-api/internal/features/logger"
 	"github.com/raghavyuva/nixopus-api/internal/features/organization/types"
-	"github.com/raghavyuva/nixopus-api/internal/features/supertokens"
 	shared_types "github.com/raghavyuva/nixopus-api/internal/types"
 )
 
-// GetOrganizationUsersWithRoles fetches the users for a given organization with their roles and permissions from SuperTokens.
+// GetOrganizationUsersWithRoles fetches the users for a given organization with their roles and permissions from Zitadel.
 //
 // It first checks if the organization exists by calling the storage layer's GetOrganization method.
 // If the organization does not exist, it returns ErrOrganizationDoesNotExist.
 // If the organization exists, it calls the storage layer's GetOrganizationUsers method to fetch the users.
-// For each user, it retrieves their roles and permissions from SuperTokens using their SupertokensUserID.
+// For each user, it retrieves their roles and permissions from Zitadel using their ZitadelUserID.
 // If the storage layer returns an error, it returns ErrFailedToGetOrganizationUsers.
 // If the storage layer succeeds in fetching the users, it returns the users with their roles and permissions.
-func (o *OrganizationService) GetOrganizationUsersWithRoles(id string) ([]shared_types.OrganizationUsersWithRoles, error) {
+func (o *OrganizationService) GetOrganizationUsersWithRoles(id string, roles []string) ([]shared_types.OrganizationUsersWithRoles, error) {
 	o.logger.Log(logger.Info, "getting organization users with roles", id)
 	existingOrganization, err := o.storage.GetOrganization(id)
 	if err != nil && existingOrganization.ID == uuid.Nil {
@@ -35,18 +34,8 @@ func (o *OrganizationService) GetOrganizationUsersWithRoles(id string) ([]shared
 	for _, user := range users {
 		userWithRoles := shared_types.OrganizationUsersWithRoles{
 			OrganizationUsers: user,
-			Roles:             []string{},
+			Roles:             roles,
 			Permissions:       []string{},
-		}
-
-		if user.User != nil && user.User.SupertokensUserID != "" {
-			roles, permissions, roleErr := supertokens.GetRolesAndPermissionsForUserInOrganization(user.User.SupertokensUserID, id)
-			if roleErr != nil {
-				o.logger.Log(logger.Warning, "failed to get roles and permissions for user", roleErr.Error())
-			} else {
-				userWithRoles.Roles = roles
-				userWithRoles.Permissions = permissions
-			}
 		}
 
 		usersWithRoles = append(usersWithRoles, userWithRoles)

@@ -24,7 +24,7 @@ type AuthRepository interface {
 	FindUserByEmail(email string) (*types.User, error)
 	FindUserByUsername(username string) (*types.User, error)
 	FindUserByID(id string) (*types.User, error)
-	FindUserBySupertokensID(supertokensUserID string) (*types.User, error)
+	FindUserByZitadelID(zitadelUserID string) (*types.User, error)
 	CreateUser(user *types.User) error
 	UpdateUser(user *types.User) error
 	CreateRefreshToken(user_id uuid.UUID) (*types.RefreshToken, error)
@@ -122,15 +122,15 @@ func (u *UserStorage) FindUserByID(id string) (*types.User, error) {
 	return user, nil
 }
 
-// FindUserBySupertokensID finds a user by SuperTokens user ID in the database.
+// FindUserByZitadelID finds a user by Zitadel user ID in the database.
 //
 // The function returns an error if the user does not exist or if the query
 // fails.
-func (u *UserStorage) FindUserBySupertokensID(supertokensUserID string) (*types.User, error) {
+func (u *UserStorage) FindUserByZitadelID(zitadelUserID string) (*types.User, error) {
 	user := &types.User{}
 	err := u.getDB().NewSelect().
 		Model(user).
-		Where("supertokens_user_id = ?", supertokensUserID).
+		Where("zitadel_user_id = ?", zitadelUserID).
 		Relation("Organizations").
 		Scan(u.Ctx)
 	if err != nil {

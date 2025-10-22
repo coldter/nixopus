@@ -24,7 +24,6 @@ require (
 	github.com/slack-go/slack v0.16.0
 	github.com/spf13/viper v1.21.0
 	github.com/stretchr/testify v1.11.1
-	github.com/supertokens/supertokens-golang v0.25.1
 	github.com/uptrace/bun v1.2.14
 	github.com/uptrace/bun/dbfixture v1.2.14
 	github.com/uptrace/bun/dialect/pgdialect v1.2.14
