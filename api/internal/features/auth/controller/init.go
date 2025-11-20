@@ -4,11 +4,11 @@ import (
 	"context"
 	"net/http"
 
-	"github.com/raghavyuva/nixopus-api/internal/features/auth/service"
-	"github.com/raghavyuva/nixopus-api/internal/features/auth/validation"
-	"github.com/raghavyuva/nixopus-api/internal/features/logger"
-	"github.com/raghavyuva/nixopus-api/internal/features/notification"
-	shared_types "github.com/raghavyuva/nixopus-api/internal/types"
+	"app/internal/features/auth/service"
+	"app/internal/features/auth/validation"
+	"app/internal/features/logger"
+	"app/internal/features/notification"
+	shared_types "app/internal/types"
 )
 
 type AuthController struct {

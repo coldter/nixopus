@@ -8,7 +8,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/raghavyuva/nixopus-api/internal/types"
+	"app/internal/types"
 	"golang.org/x/time/rate"
 )
 

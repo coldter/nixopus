@@ -14,7 +14,7 @@ import (
 	"golang.org/x/crypto/bcrypt"
 	"gopkg.in/yaml.v3"
 
-	"github.com/raghavyuva/nixopus-api/internal/types"
+	"app/internal/types"
 )
 
 type FixtureLoader struct {

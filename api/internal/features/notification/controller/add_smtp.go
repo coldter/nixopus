@@ -4,11 +4,11 @@ import (
 	"net/http"
 
 	"github.com/go-fuego/fuego"
-	"github.com/raghavyuva/nixopus-api/internal/features/logger"
-	"github.com/raghavyuva/nixopus-api/internal/features/notification"
-	"github.com/raghavyuva/nixopus-api/internal/utils"
+	"app/internal/features/logger"
+	"app/internal/features/notification"
+	"app/internal/utils"
 
-	shared_types "github.com/raghavyuva/nixopus-api/internal/types"
+	shared_types "app/internal/types"
 )
 
 func (c *NotificationController) AddSmtp(f fuego.ContextWithBody[notification.CreateSMTPConfigRequest]) (*shared_types.Response, error) {

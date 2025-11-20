@@ -5,11 +5,11 @@ import (
 
 	"github.com/go-fuego/fuego"
 	"github.com/google/uuid"
-	"github.com/raghavyuva/nixopus-api/internal/features/logger"
-	"github.com/raghavyuva/nixopus-api/internal/features/organization/types"
-	"github.com/raghavyuva/nixopus-api/internal/utils"
+	"app/internal/features/logger"
+	"app/internal/features/organization/types"
+	"app/internal/utils"
 
-	shared_types "github.com/raghavyuva/nixopus-api/internal/types"
+	shared_types "app/internal/types"
 )
 
 // TODO: deleting the organization should only happen if there is no deployments or etc .... else do not allow it.

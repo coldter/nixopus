@@ -3,12 +3,12 @@ package service
 import (
 	"context"
 
-	"github.com/raghavyuva/nixopus-api/internal/features/logger"
-	"github.com/raghavyuva/nixopus-api/internal/features/organization/storage"
+	"app/internal/features/logger"
+	"app/internal/features/organization/storage"
 
-	cache "github.com/raghavyuva/nixopus-api/internal/cache"
-	user_storage "github.com/raghavyuva/nixopus-api/internal/features/auth/storage"
-	shared_storage "github.com/raghavyuva/nixopus-api/internal/storage"
+	cache "app/internal/cache"
+	user_storage "app/internal/features/auth/storage"
+	shared_storage "app/internal/storage"
 )
 
 type OrganizationService struct {

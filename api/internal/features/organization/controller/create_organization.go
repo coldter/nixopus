@@ -5,12 +5,12 @@ import (
 	"net/http"
 
 	"github.com/go-fuego/fuego"
-	"github.com/raghavyuva/nixopus-api/internal/features/logger"
-	"github.com/raghavyuva/nixopus-api/internal/features/organization/types"
-	"github.com/raghavyuva/nixopus-api/internal/features/supertokens"
-	"github.com/raghavyuva/nixopus-api/internal/utils"
+	"app/internal/features/logger"
+	"app/internal/features/organization/types"
+	"app/internal/features/supertokens"
+	"app/internal/utils"
 
-	shared_types "github.com/raghavyuva/nixopus-api/internal/types"
+	shared_types "app/internal/types"
 	"github.com/supertokens/supertokens-golang/recipe/userroles"
 )
 

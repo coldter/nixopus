@@ -8,37 +8,29 @@ import (
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/go-fuego/fuego"
 	"github.com/joho/godotenv"
-	"github.com/raghavyuva/nixopus-api/internal/cache"
-	"github.com/raghavyuva/nixopus-api/internal/config"
-	audit "github.com/raghavyuva/nixopus-api/internal/features/audit/controller"
-	auth "github.com/raghavyuva/nixopus-api/internal/features/auth/controller"
-	authService "github.com/raghavyuva/nixopus-api/internal/features/auth/service"
-	user_storage "github.com/raghavyuva/nixopus-api/internal/features/auth/storage"
-	container "github.com/raghavyuva/nixopus-api/internal/features/container/controller"
-	deploy "github.com/raghavyuva/nixopus-api/internal/features/deploy/controller"
-	domain "github.com/raghavyuva/nixopus-api/internal/features/domain/controller"
-	extension "github.com/raghavyuva/nixopus-api/internal/features/extension/controller"
-	feature_flags_controller "github.com/raghavyuva/nixopus-api/internal/features/feature-flags/controller"
-	feature_flags_service "github.com/raghavyuva/nixopus-api/internal/features/feature-flags/service"
-	feature_flags_storage "github.com/raghavyuva/nixopus-api/internal/features/feature-flags/storage"
-	file_manager "github.com/raghavyuva/nixopus-api/internal/features/file-manager/controller"
-	githubConnector "github.com/raghavyuva/nixopus-api/internal/features/github-connector/controller"
-	health "github.com/raghavyuva/nixopus-api/internal/features/health"
-	"github.com/raghavyuva/nixopus-api/internal/features/logger"
-	"github.com/raghavyuva/nixopus-api/internal/features/notification"
-	notificationController "github.com/raghavyuva/nixopus-api/internal/features/notification/controller"
-	organization "github.com/raghavyuva/nixopus-api/internal/features/organization/controller"
-	organization_service "github.com/raghavyuva/nixopus-api/internal/features/organization/service"
-	organization_storage "github.com/raghavyuva/nixopus-api/internal/features/organization/storage"
+	"app/internal/cache"
+	"app/internal/config"
+	audit "app/internal/features/audit/controller"
+	auth "app/internal/features/auth/controller"
+	authService "app/internal/features/auth/service"
+	user_storage "app/internal/features/auth/storage"
+	feature_flags_controller "app/internal/features/feature-flags/controller"
+	feature_flags_service "app/internal/features/feature-flags/service"
+	feature_flags_storage "app/internal/features/feature-flags/storage"
+	health "app/internal/features/health"
+	"app/internal/features/logger"
+	"app/internal/features/notification"
+	notificationController "app/internal/features/notification/controller"
+	organization "app/internal/features/organization/controller"
+	organization_service "app/internal/features/organization/service"
+	organization_storage "app/internal/features/organization/storage"
 
-	"github.com/raghavyuva/nixopus-api/internal/features/supertokens"
-	update "github.com/raghavyuva/nixopus-api/internal/features/update/controller"
-	update_service "github.com/raghavyuva/nixopus-api/internal/features/update/service"
-	user "github.com/raghavyuva/nixopus-api/internal/features/user/controller"
-	"github.com/raghavyuva/nixopus-api/internal/middleware"
-	"github.com/raghavyuva/nixopus-api/internal/realtime"
-	"github.com/raghavyuva/nixopus-api/internal/storage"
-	api "github.com/raghavyuva/nixopus-api/internal/version-manager"
+	"app/internal/features/supertokens"
+	user "app/internal/features/user/controller"
+	"app/internal/middleware"
+	"app/internal/realtime"
+	"app/internal/storage"
+	api "app/internal/version-manager"
 )
 
 type Router struct {
@@ -102,12 +94,8 @@ func (router *Router) Routes() {
 
 	notificationManager := notification.NewNotificationManager(router.app.Store.DB)
 	notificationManager.Start()
-	deployController := deploy.NewDeployController(router.app.Store, router.app.Ctx, l, notificationManager)
 
-	webhookGroup := fuego.Group(server, apiV1.Path+"/webhook")
-	fuego.Post(webhookGroup, "", deployController.HandleGithubWebhook)
-
-	router.WebSocketServer(server, deployController)
+	router.WebSocketServer(server)
 
 	userStorage := &user_storage.UserStorage{DB: router.app.Store.DB, Ctx: router.app.Ctx}
 	orgStorage := &organization_storage.OrganizationStore{DB: router.app.Store.DB, Ctx: router.app.Ctx}
@@ -140,42 +128,6 @@ func (router *Router) Routes() {
 	})
 	router.UserRoutes(userGroup, userController)
 
-	domainController := domain.NewDomainsController(router.app.Store, router.app.Ctx, l, notificationManager)
-	domainGroup := fuego.Group(server, apiV1.Path+"/domain")
-	domainsAllGroup := fuego.Group(server, apiV1.Path+"/domains")
-	fuego.Use(domainGroup, func(next http.Handler) http.Handler {
-		return middleware.RBACMiddleware(next, router.app, "domain")
-	})
-	fuego.Use(domainsAllGroup, func(next http.Handler) http.Handler {
-		return middleware.RBACMiddleware(next, router.app, "domain")
-	})
-	fuego.Use(domainGroup, func(next http.Handler) http.Handler {
-		return middleware.FeatureFlagMiddleware(next, router.app, "domain", router.cache)
-	})
-	fuego.Use(domainsAllGroup, func(next http.Handler) http.Handler {
-		return middleware.FeatureFlagMiddleware(next, router.app, "domain", router.cache)
-	})
-	fuego.Use(domainGroup, func(next http.Handler) http.Handler {
-		return middleware.AuditMiddleware(next, router.app, l, "domain")
-	})
-	fuego.Use(domainsAllGroup, func(next http.Handler) http.Handler {
-		return middleware.AuditMiddleware(next, router.app, l, "domain")
-	})
-	router.DomainRoutes(domainGroup, domainsAllGroup, domainController)
-
-	githubConnectorController := githubConnector.NewGithubConnectorController(router.app.Store, router.app.Ctx, l, notificationManager)
-	githubConnectorGroup := fuego.Group(server, apiV1.Path+"/github-connector")
-	fuego.Use(githubConnectorGroup, func(next http.Handler) http.Handler {
-		return middleware.RBACMiddleware(next, router.app, "github-connector")
-	})
-	fuego.Use(githubConnectorGroup, func(next http.Handler) http.Handler {
-		return middleware.FeatureFlagMiddleware(next, router.app, "github_connector", router.cache)
-	})
-	fuego.Use(githubConnectorGroup, func(next http.Handler) http.Handler {
-		return middleware.AuditMiddleware(next, router.app, l, "github-connector")
-	})
-	router.GithubConnectorRoutes(githubConnectorGroup, githubConnectorController)
-
 	notifController := notificationController.NewNotificationController(router.app.Store, router.app.Ctx, l, notificationManager)
 	notificationGroup := fuego.Group(server, apiV1.Path+"/notification")
 	fuego.Use(notificationGroup, func(next http.Handler) http.Handler {
@@ -199,31 +151,6 @@ func (router *Router) Routes() {
 	})
 	router.OrganizationRoutes(organizationGroup, organizationController)
 
-	fileManagerController := file_manager.NewFileManagerController(router.app.Ctx, l, notificationManager)
-	fileManagerGroup := fuego.Group(server, apiV1.Path+"/file-manager")
-	fuego.Use(fileManagerGroup, func(next http.Handler) http.Handler {
-		return middleware.RBACMiddleware(next, router.app, "file-manager")
-	})
-	fuego.Use(fileManagerGroup, func(next http.Handler) http.Handler {
-		return middleware.FeatureFlagMiddleware(next, router.app, "file_manager", router.cache)
-	})
-	fuego.Use(fileManagerGroup, func(next http.Handler) http.Handler {
-		return middleware.AuditMiddleware(next, router.app, l, "file-manager")
-	})
-	router.FileManagerRoutes(fileManagerGroup, fileManagerController)
-
-	deployGroup := fuego.Group(server, apiV1.Path+"/deploy")
-	fuego.Use(deployGroup, func(next http.Handler) http.Handler {
-		return middleware.RBACMiddleware(next, router.app, "deploy")
-	})
-	fuego.Use(deployGroup, func(next http.Handler) http.Handler {
-		return middleware.FeatureFlagMiddleware(next, router.app, "deploy", router.cache)
-	})
-	fuego.Use(deployGroup, func(next http.Handler) http.Handler {
-		return middleware.AuditMiddleware(next, router.app, l, "deploy")
-	})
-	router.DeployRoutes(deployGroup, deployController)
-
 	auditController := audit.NewAuditController(router.app.Store.DB, router.app.Ctx, l)
 	auditGroup := fuego.Group(server, apiV1.Path+"/audit")
 	fuego.Use(auditGroup, func(next http.Handler) http.Handler {
@@ -233,11 +160,6 @@ func (router *Router) Routes() {
 		return middleware.FeatureFlagMiddleware(next, router.app, "audit", router.cache)
 	})
 	router.AuditRoutes(auditGroup, auditController)
-
-	updateService := update_service.NewUpdateService(router.app, &l, router.app.Ctx)
-	updateController := update.NewUpdateController(updateService, &l)
-	updateGroup := fuego.Group(server, apiV1.Path+"/update")
-	router.UpdateRoutes(updateGroup, updateController)
 
 	featureFlagStorage := &feature_flags_storage.FeatureFlagStorage{DB: router.app.Store.DB, Ctx: router.app.Ctx}
 	featureFlagService := feature_flags_service.NewFeatureFlagService(featureFlagStorage, l, router.app.Ctx)
@@ -253,29 +175,6 @@ func (router *Router) Routes() {
 	})
 
 	router.FeatureFlagRoutes(featureFlagReadGroup, featureFlagWriteGroup, featureFlagController)
-
-	containerController := container.NewContainerController(router.app.Store, router.app.Ctx, l, notificationManager)
-	containerGroup := fuego.Group(server, apiV1.Path+"/container")
-	fuego.Use(containerGroup, func(next http.Handler) http.Handler {
-		return middleware.RBACMiddleware(next, router.app, "container")
-	})
-	fuego.Use(containerGroup, func(next http.Handler) http.Handler {
-		return middleware.FeatureFlagMiddleware(next, router.app, "container", router.cache)
-	})
-	fuego.Use(containerGroup, func(next http.Handler) http.Handler {
-		return middleware.AuditMiddleware(next, router.app, l, "container")
-	})
-	router.ContainerRoutes(containerGroup, containerController)
-
-	extensionController := extension.NewExtensionsController(router.app.Store, router.app.Ctx, l)
-	extensionGroup := fuego.Group(server, apiV1.Path+"/extensions")
-	fuego.Use(extensionGroup, func(next http.Handler) http.Handler {
-		return middleware.RBACMiddleware(next, router.app, "extension")
-	})
-	fuego.Use(extensionGroup, func(next http.Handler) http.Handler {
-		return middleware.AuditMiddleware(next, router.app, l, "extension")
-	})
-	router.ExtensionRoutes(extensionGroup, extensionController)
 
 	log.Printf("Server starting on port %s", PORT)
 	log.Printf("Swagger UI available at: http://localhost:%s/swagger/", PORT)
@@ -294,8 +193,8 @@ func (s *Router) BasicRoutes(fs *fuego.Server) {
 	})
 }
 
-func (router *Router) WebSocketServer(f *fuego.Server, deployController *deploy.DeployController) {
-	wsServer, err := realtime.NewSocketServer(deployController, router.app.Store.DB, router.app.Ctx)
+func (router *Router) WebSocketServer(f *fuego.Server) {
+	wsServer, err := realtime.NewSocketServer(router.app.Store.DB, router.app.Ctx)
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -354,91 +253,14 @@ func (router *Router) NotificationRoutes(s *fuego.Server, notificationController
 	fuego.Delete(webhookGroup, "", notificationController.DeleteWebhookConfig)
 }
 
-func (router *Router) DomainRoutes(s *fuego.Server, domainsGroup *fuego.Server, domainController *domain.DomainsController) {
-	fuego.Post(s, "", domainController.CreateDomain)
-	fuego.Put(s, "", domainController.UpdateDomain)
-	fuego.Delete(s, "", domainController.DeleteDomain)
-	fuego.Get(s, "/generate", domainController.GenerateRandomSubDomain)
-	fuego.Get(domainsGroup, "", domainController.GetDomains)
-}
-
-func (router *Router) GithubConnectorRoutes(s *fuego.Server, githubConnectorController *githubConnector.GithubConnectorController) {
-	fuego.Post(s, "", githubConnectorController.CreateGithubConnector)
-	fuego.Put(s, "", githubConnectorController.UpdateGithubConnectorRequest)
-	fuego.Get(s, "/all", githubConnectorController.GetGithubConnectors)
-	fuego.Get(s, "/repositories", githubConnectorController.GetGithubRepositories)
-	fuego.Post(s, "/repository/branches", githubConnectorController.GetGithubRepositoryBranches)
-}
-
-func (router *Router) DeployRoutes(f *fuego.Server, deployController *deploy.DeployController) {
-	fuego.Get(f, "/applications", deployController.GetApplications)
-	deploy_application_group := fuego.Group(f, "/application")
-	router.DeployApplicationRoutes(deploy_application_group, deployController)
-}
-
-func (router *Router) DeployApplicationRoutes(f *fuego.Server, deployController *deploy.DeployController) {
-	fuego.Post(f, "", deployController.HandleDeploy)
-	fuego.Get(f, "", deployController.GetApplicationById)
-	fuego.Delete(f, "", deployController.DeleteApplication)
-	fuego.Put(f, "", deployController.UpdateApplication)
-	fuego.Post(f, "/redeploy", deployController.ReDeployApplication)
-	fuego.Get(f, "/deployments/{deployment_id}", deployController.GetDeploymentById)
-	fuego.Post(f, "/rollback", deployController.HandleRollback)
-	fuego.Post(f, "/restart", deployController.HandleRestart)
-	fuego.Get(f, "/logs/{application_id}", deployController.GetLogs)
-	fuego.Get(f, "/deployments/{deployment_id}/logs", deployController.GetDeploymentLogs)
-	fuego.Get(f, "/deployments", deployController.GetApplicationDeployments)
-}
-
-func (router *Router) FileManagerRoutes(f *fuego.Server, fileManagerController *file_manager.FileManagerController) {
-	fuego.Get(f, "", fileManagerController.ListFiles)
-	fuego.Post(f, "/create-directory", fileManagerController.CreateDirectory)
-	fuego.Post(f, "/move-directory", fileManagerController.MoveDirectory)
-	fuego.Post(f, "/copy-directory", fileManagerController.CopyDirectory)
-	fuego.Post(f, "/upload", fileManagerController.UploadFile)
-	fuego.Delete(f, "/delete-directory", fileManagerController.DeleteDirectory)
-}
-
 func (router *Router) AuditRoutes(s *fuego.Server, auditController *audit.AuditController) {
 	fuego.Get(s, "/logs", auditController.GetRecentAuditLogs)
-}
-
-func (router *Router) UpdateRoutes(s *fuego.Server, updateController *update.UpdateController) {
-	fuego.Get(s, "/check", updateController.CheckForUpdates)
-	fuego.Post(s, "", updateController.PerformUpdate)
 }
 
 func (router *Router) FeatureFlagRoutes(readGroup *fuego.Server, writeGroup *fuego.Server, featureFlagController *feature_flags_controller.FeatureFlagController) {
 	fuego.Get(readGroup, "", featureFlagController.GetFeatureFlags)
 	fuego.Put(writeGroup, "", featureFlagController.UpdateFeatureFlag)
 	fuego.Get(readGroup, "/check", featureFlagController.IsFeatureEnabled)
-}
-
-func (router *Router) ContainerRoutes(s *fuego.Server, containerController *container.ContainerController) {
-	fuego.Get(s, "", containerController.ListContainers)
-	fuego.Get(s, "/{container_id}", containerController.GetContainer)
-	fuego.Delete(s, "/{container_id}", containerController.RemoveContainer)
-	fuego.Post(s, "/{container_id}/start", containerController.StartContainer)
-	fuego.Post(s, "/{container_id}/stop", containerController.StopContainer)
-	fuego.Post(s, "/{container_id}/restart", containerController.RestartContainer)
-	fuego.Post(s, "/{container_id}/logs", containerController.GetContainerLogs)
-	fuego.Post(s, "/prune/build-cache", containerController.PruneBuildCache)
-	fuego.Post(s, "/prune/images", containerController.PruneImages)
-	fuego.Post(s, "/images", containerController.ListImages)
-}
-
-func (router *Router) ExtensionRoutes(s *fuego.Server, extensionController *extension.ExtensionsController) {
-	fuego.Get(s, "", extensionController.GetExtensions)
-	fuego.Get(s, "/categories", extensionController.GetCategories)
-	fuego.Get(s, "/{id}", extensionController.GetExtension)
-	fuego.Get(s, "/by-extension-id/{extension_id}", extensionController.GetExtensionByExtensionID)
-	fuego.Get(s, "/by-extension-id/{extension_id}/executions", extensionController.ListExecutionsByExtensionID)
-	fuego.Post(s, "/{extension_id}/run", extensionController.RunExtension)
-	fuego.Post(s, "/execution/{execution_id}/cancel", extensionController.CancelExecution)
-	fuego.Get(s, "/execution/{execution_id}", extensionController.GetExecution)
-	fuego.Get(s, "/execution/{execution_id}/logs", extensionController.ListExecutionLogs)
-	fuego.Post(s, "/{extension_id}/fork", extensionController.ForkExtension)
-	fuego.Delete(s, "/{id}", extensionController.DeleteFork)
 }
 
 func (router *Router) OrganizationRoutes(f *fuego.Server, organizationController *organization.OrganizationsController) {

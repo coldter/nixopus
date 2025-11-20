@@ -8,10 +8,10 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/raghavyuva/nixopus-api/internal/types"
+	"app/internal/types"
 	"github.com/uptrace/bun"
 
-	userTypes "github.com/raghavyuva/nixopus-api/internal/features/auth/types"
+	userTypes "app/internal/features/auth/types"
 )
 
 type UserStorage struct {

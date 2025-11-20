@@ -5,7 +5,7 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/raghavyuva/nixopus-api/internal/types"
+	"app/internal/types"
 )
 
 // SendJSONResponse writes a JSON response to the given http.ResponseWriter.

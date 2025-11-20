@@ -4,10 +4,10 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/raghavyuva/nixopus-api/internal/features/logger"
-	"github.com/raghavyuva/nixopus-api/internal/features/organization/storage"
-	"github.com/raghavyuva/nixopus-api/internal/features/organization/types"
-	shared_types "github.com/raghavyuva/nixopus-api/internal/types"
+	"app/internal/features/logger"
+	"app/internal/features/organization/storage"
+	"app/internal/features/organization/types"
+	shared_types "app/internal/types"
 	"github.com/uptrace/bun"
 )
 

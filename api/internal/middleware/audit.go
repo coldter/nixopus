@@ -9,10 +9,10 @@ import (
 	"strings"
 
 	"github.com/google/uuid"
-	"github.com/raghavyuva/nixopus-api/internal/features/audit/service"
-	"github.com/raghavyuva/nixopus-api/internal/features/logger"
-	"github.com/raghavyuva/nixopus-api/internal/storage"
-	"github.com/raghavyuva/nixopus-api/internal/types"
+	"app/internal/features/audit/service"
+	"app/internal/features/logger"
+	"app/internal/storage"
+	"app/internal/types"
 )
 
 // AuditMiddleware is a middleware that captures audit logs for all authenticated requests

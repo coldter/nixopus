@@ -3,11 +3,11 @@ package service
 import (
 	"context"
 
-	"github.com/raghavyuva/nixopus-api/internal/features/auth/storage"
-	"github.com/raghavyuva/nixopus-api/internal/features/auth/types"
-	"github.com/raghavyuva/nixopus-api/internal/features/logger"
-	organization_service "github.com/raghavyuva/nixopus-api/internal/features/organization/service"
-	shared_types "github.com/raghavyuva/nixopus-api/internal/types"
+	"app/internal/features/auth/storage"
+	"app/internal/features/auth/types"
+	"app/internal/features/logger"
+	organization_service "app/internal/features/organization/service"
+	shared_types "app/internal/types"
 )
 
 type AuthService struct {

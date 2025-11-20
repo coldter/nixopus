@@ -4,10 +4,6 @@ type Config struct {
 	Server      ServerConfig      `mapstructure:"server"`
 	Database    DatabaseConfig    `mapstructure:"database"`
 	Redis       RedisConfig       `mapstructure:"redis"`
-	SSH         SSHConfig         `mapstructure:"ssh"`
-	Deployment  DeploymentConfig  `mapstructure:"deployment"`
-	Docker      DockerConfig      `mapstructure:"docker"`
-	Proxy       ProxyConfig       `mapstructure:"proxy"`
 	CORS        CORSConfig        `mapstructure:"cors"`
 	App         AppConfig         `mapstructure:"app"`
 	Supertokens SupertokensConfig `mapstructure:"supertokens"`
@@ -40,29 +36,6 @@ type RedisConfig struct {
 	URL string `mapstructure:"url" validate:"required"`
 }
 
-type SSHConfig struct {
-	Host                string `mapstructure:"host" validate:"required"`
-	Port                uint   `mapstructure:"port"`
-	User                string `mapstructure:"user" validate:"required"`
-	Password            string `mapstructure:"password"`
-	PrivateKey          string `mapstructure:"private_key"`
-	PrivateKeyProtected string `mapstructure:"private_key_protected"`
-}
-
-type DeploymentConfig struct {
-	MountPath string `mapstructure:"mount_path" validate:"required"`
-}
-
-type DockerConfig struct {
-	Host    string `mapstructure:"host"`
-	Port    string `mapstructure:"port"`
-	Context string `mapstructure:"context"`
-}
-
-type ProxyConfig struct {
-	CaddyEndpoint string `mapstructure:"caddy_endpoint" validate:"required"`
-}
-
 type CORSConfig struct {
 	AllowedOrigin string `mapstructure:"allowed_origin" validate:"required"`
 }
@@ -84,15 +57,9 @@ const OrganizationIDKey contextKey = "organization_id"
 type AvailableActions string
 
 const (
-	PING                   AvailableActions = "ping"
-	SUBSCRIBE              AvailableActions = "subscribe"
-	UNSUBSCRIBE            AvailableActions = "unsubscribe"
-	AUTHENTICATE           AvailableActions = "authenticate"
-	TERMINAL               AvailableActions = "terminal"
-	TERMINAL_RESIZE        AvailableActions = "terminal_resize"
-	DASHBOARD_MONITOR      AvailableActions = "dashboard_monitor"
-	STOP_DASHBOARD_MONITOR AvailableActions = "stop_dashboard_monitor"
-	MONITOR_APPLICATION    AvailableActions = "monitor_application"
+	PING        AvailableActions = "ping"
+	SUBSCRIBE   AvailableActions = "subscribe"
+	UNSUBSCRIBE AvailableActions = "unsubscribe"
 )
 
 type Payload struct {

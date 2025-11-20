@@ -5,9 +5,9 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/raghavyuva/nixopus-api/internal/features/logger"
-	"github.com/raghavyuva/nixopus-api/internal/features/user/service"
-	"github.com/raghavyuva/nixopus-api/internal/features/user/types"
+	"app/internal/features/logger"
+	"app/internal/features/user/service"
+	"app/internal/features/user/types"
 	"github.com/stretchr/testify/assert"
 )
 

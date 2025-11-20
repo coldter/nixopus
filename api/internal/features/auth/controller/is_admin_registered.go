@@ -5,7 +5,7 @@ import (
 
 	"github.com/go-fuego/fuego"
 
-	shared_types "github.com/raghavyuva/nixopus-api/internal/types"
+	shared_types "app/internal/types"
 )
 
 func (c *AuthController) IsAdminRegistered(s fuego.ContextNoBody) (shared_types.Response, error) {

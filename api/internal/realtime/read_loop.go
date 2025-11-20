@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"github.com/gorilla/websocket"
-	"github.com/raghavyuva/nixopus-api/internal/types"
+	"app/internal/types"
 )
 
 // readLoop is the main read loop for the socket server.
@@ -38,21 +38,6 @@ func (s *SocketServer) readLoop(conn *websocket.Conn) {
 
 		case types.UNSUBSCRIBE:
 			s.handleUnsubscribe(conn, msg)
-
-		case types.TERMINAL:
-			s.handleTerminal(conn, msg)
-
-		case types.TERMINAL_RESIZE:
-			s.handleTerminalResize(conn, msg)
-
-		case types.DASHBOARD_MONITOR:
-			s.handleDashboardMonitor(conn, msg)
-
-		case types.STOP_DASHBOARD_MONITOR:
-			s.handleStopDashboardMonitor(conn)
-
-		case types.MONITOR_APPLICATION:
-			// s.handleMonitorApplication(conn, msg, user)
 
 		default:
 			s.sendError(conn, "Unknown message action")

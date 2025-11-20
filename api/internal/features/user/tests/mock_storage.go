@@ -3,10 +3,10 @@ package tests
 import (
 	"context"
 
-	"github.com/raghavyuva/nixopus-api/internal/features/user/types"
+	"app/internal/features/user/types"
 	"github.com/stretchr/testify/mock"
 
-	shared_types "github.com/raghavyuva/nixopus-api/internal/types"
+	shared_types "app/internal/types"
 	"time"
 )
 

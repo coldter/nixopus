@@ -4,9 +4,9 @@ import (
 	"net/http"
 
 	"github.com/go-fuego/fuego"
-	"github.com/raghavyuva/nixopus-api/internal/features/logger"
-	"github.com/raghavyuva/nixopus-api/internal/features/organization/types"
-	shared_types "github.com/raghavyuva/nixopus-api/internal/types"
+	"app/internal/features/logger"
+	"app/internal/features/organization/types"
+	shared_types "app/internal/types"
 )
 
 type GetOrganizationUsersRequest struct {

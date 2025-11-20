@@ -4,11 +4,11 @@ import (
 	"net/http"
 
 	"github.com/go-fuego/fuego"
-	"github.com/raghavyuva/nixopus-api/internal/features/auth/types"
-	"github.com/raghavyuva/nixopus-api/internal/features/logger"
-	"github.com/raghavyuva/nixopus-api/internal/features/notification"
-	shared_types "github.com/raghavyuva/nixopus-api/internal/types"
-	"github.com/raghavyuva/nixopus-api/internal/utils"
+	"app/internal/features/auth/types"
+	"app/internal/features/logger"
+	"app/internal/features/notification"
+	shared_types "app/internal/types"
+	"app/internal/utils"
 )
 
 func (c *AuthController) Logout(s fuego.ContextWithBody[types.LogoutRequest]) (*shared_types.Response, error) {

@@ -4,14 +4,14 @@ import (
 	"context"
 	"net/http"
 
-	"github.com/raghavyuva/nixopus-api/internal/cache"
-	"github.com/raghavyuva/nixopus-api/internal/features/logger"
-	"github.com/raghavyuva/nixopus-api/internal/features/notification"
-	"github.com/raghavyuva/nixopus-api/internal/features/organization/service"
-	"github.com/raghavyuva/nixopus-api/internal/features/organization/storage"
-	"github.com/raghavyuva/nixopus-api/internal/features/organization/validation"
-	shared_storage "github.com/raghavyuva/nixopus-api/internal/storage"
-	shared_types "github.com/raghavyuva/nixopus-api/internal/types"
+	"app/internal/cache"
+	"app/internal/features/logger"
+	"app/internal/features/notification"
+	"app/internal/features/organization/service"
+	"app/internal/features/organization/storage"
+	"app/internal/features/organization/validation"
+	shared_storage "app/internal/storage"
+	shared_types "app/internal/types"
 )
 
 type OrganizationsController struct {

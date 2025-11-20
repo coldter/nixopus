@@ -2,11 +2,11 @@ package middleware
 
 import (
 	"context"
-	"github.com/raghavyuva/nixopus-api/internal/cache"
-	user_storage "github.com/raghavyuva/nixopus-api/internal/features/auth/storage"
-	"github.com/raghavyuva/nixopus-api/internal/storage"
-	"github.com/raghavyuva/nixopus-api/internal/types"
-	"github.com/raghavyuva/nixopus-api/internal/utils"
+	"app/internal/cache"
+	user_storage "app/internal/features/auth/storage"
+	"app/internal/storage"
+	"app/internal/types"
+	"app/internal/utils"
 	"github.com/supertokens/supertokens-golang/recipe/session"
 	"net/http"
 	"strings"

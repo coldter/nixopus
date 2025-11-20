@@ -7,13 +7,13 @@ import (
 	"net/http"
 
 	"github.com/joho/godotenv"
-	"github.com/raghavyuva/nixopus-api/internal"
-	"github.com/raghavyuva/nixopus-api/internal/config"
-	_ "github.com/raghavyuva/nixopus-api/internal/log"
-	"github.com/raghavyuva/nixopus-api/internal/queue"
-	"github.com/raghavyuva/nixopus-api/internal/redisclient"
-	"github.com/raghavyuva/nixopus-api/internal/storage"
-	"github.com/raghavyuva/nixopus-api/internal/types"
+	"app/internal"
+	"app/internal/config"
+	_ "app/internal/log"
+	"app/internal/queue"
+	"app/internal/redisclient"
+	"app/internal/storage"
+	"app/internal/types"
 	"github.com/vmihailenco/taskq/v3"
 )
 

@@ -9,13 +9,9 @@ import (
 	"sync"
 	"time"
 
+	"app/internal/types"
 	"github.com/gorilla/websocket"
 	"github.com/joho/godotenv"
-	"github.com/raghavyuva/nixopus-api/internal/features/dashboard"
-	deploy "github.com/raghavyuva/nixopus-api/internal/features/deploy/controller"
-	"github.com/raghavyuva/nixopus-api/internal/features/deploy/realtime"
-	"github.com/raghavyuva/nixopus-api/internal/features/terminal"
-	"github.com/raghavyuva/nixopus-api/internal/types"
 	"github.com/uptrace/bun"
 )
 
@@ -23,12 +19,6 @@ const (
 	maxMessageSize = 10 * 1024 * 1024
 	pingInterval   = 10 * time.Second
 	pingTimeout    = 60 * time.Second
-)
-
-type topics string
-
-const (
-	MonitorApplicationDeployment topics = "monitor_application_deployment"
 )
 
 var upgrader = websocket.Upgrader{
@@ -40,24 +30,17 @@ var upgrader = websocket.Upgrader{
 }
 
 type SocketServer struct {
-	conns               *sync.Map
-	topicsMu            sync.RWMutex
-	topics              map[string]map[*websocket.Conn]bool
-	shutdown            chan struct{}
-	deployController    *deploy.DeployController
-	db                  *bun.DB
-	ctx                 context.Context
-	postgres_listener   PostgresListener
-	terminalMutex       sync.RWMutex
-	terminals           map[*websocket.Conn]map[string]*terminal.Terminal // conn -> terminalId -> terminal session for handling multiple terminal sessions per connection
-	dashboardMonitors   map[*websocket.Conn]*dashboard.DashboardMonitor
-	dashboardMutex      sync.Mutex
-	applicationMonitors map[*websocket.Conn]*realtime.ApplicationMonitor
-	applicationMutex    sync.Mutex
+	conns             *sync.Map
+	topicsMu          sync.RWMutex
+	topics            map[string]map[*websocket.Conn]bool
+	shutdown          chan struct{}
+	db                *bun.DB
+	ctx               context.Context
+	postgres_listener PostgresListener
 }
 
 // NewSocketServer initializes and returns a new instance of SocketServer.
-func NewSocketServer(deployController *deploy.DeployController, db *bun.DB, ctx context.Context) (*SocketServer, error) {
+func NewSocketServer(db *bun.DB, ctx context.Context) (*SocketServer, error) {
 	err := godotenv.Load()
 	if err != nil {
 		log.Fatal("Error loading .env file")
@@ -66,16 +49,12 @@ func NewSocketServer(deployController *deploy.DeployController, db *bun.DB, ctx 
 	pgListener := NewPostgresListener()
 
 	server := &SocketServer{
-		conns:               &sync.Map{},
-		shutdown:            make(chan struct{}),
-		deployController:    deployController,
-		db:                  db,
-		ctx:                 ctx,
-		topics:              make(map[string]map[*websocket.Conn]bool),
-		postgres_listener:   *pgListener,
-		terminals:           make(map[*websocket.Conn]map[string]*terminal.Terminal),
-		dashboardMonitors:   make(map[*websocket.Conn]*dashboard.DashboardMonitor),
-		applicationMonitors: make(map[*websocket.Conn]*realtime.ApplicationMonitor),
+		conns:             &sync.Map{},
+		shutdown:          make(chan struct{}),
+		db:                db,
+		ctx:               ctx,
+		topics:            make(map[string]map[*websocket.Conn]bool),
+		postgres_listener: *pgListener,
 	}
 	err = StartListeningAndNotify(&server.postgres_listener, ctx, server)
 	if err != nil {
@@ -153,29 +132,6 @@ func (s *SocketServer) handleDisconnect(conn *websocket.Conn) {
 	}
 
 	s.topicsMu.Unlock()
-
-	s.terminalMutex.Lock()
-	if terminalSessions, exists := s.terminals[conn]; exists {
-		for _, terminalSession := range terminalSessions {
-			terminalSession.Close()
-		}
-		delete(s.terminals, conn)
-	}
-	s.terminalMutex.Unlock()
-
-	s.dashboardMutex.Lock()
-	if monitor, exists := s.dashboardMonitors[conn]; exists {
-		monitor.Stop()
-		delete(s.dashboardMonitors, conn)
-	}
-	s.dashboardMutex.Unlock()
-
-	s.applicationMutex.Lock()
-	if monitor, exists := s.applicationMonitors[conn]; exists {
-		monitor.Stop()
-		delete(s.applicationMonitors, conn)
-	}
-	s.applicationMutex.Unlock()
 
 	conn.Close()
 	fmt.Printf("Client disconnected: %s (User ID: %v)\n", conn.RemoteAddr(), userID)

@@ -1,6 +1,6 @@
 package service
 
-import "github.com/raghavyuva/nixopus-api/internal/features/logger"
+import "app/internal/features/logger"
 
 // DeleteSmtp deletes a SMTP configuration.
 //

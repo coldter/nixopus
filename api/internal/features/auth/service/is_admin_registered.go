@@ -1,6 +1,6 @@
 package service
 
-import "github.com/raghavyuva/nixopus-api/internal/types"
+import "app/internal/types"
 
 // IsAdminRegistered checks if an admin user is registered in the database.
 //

@@ -3,7 +3,7 @@ package storage
 import (
 	"context"
 
-	"github.com/raghavyuva/nixopus-api/internal/types"
+	"app/internal/types"
 	"github.com/uptrace/bun"
 )
 

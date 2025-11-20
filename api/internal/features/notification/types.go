@@ -9,11 +9,11 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/raghavyuva/nixopus-api/internal/features/notification/helpers/discord"
-	"github.com/raghavyuva/nixopus-api/internal/features/notification/helpers/email"
-	"github.com/raghavyuva/nixopus-api/internal/features/notification/helpers/preferences"
-	slackhelper "github.com/raghavyuva/nixopus-api/internal/features/notification/helpers/slack"
-	shared_types "github.com/raghavyuva/nixopus-api/internal/types"
+	"app/internal/features/notification/helpers/discord"
+	"app/internal/features/notification/helpers/email"
+	"app/internal/features/notification/helpers/preferences"
+	slackhelper "app/internal/features/notification/helpers/slack"
+	shared_types "app/internal/types"
 	slackgo "github.com/slack-go/slack"
 	"github.com/uptrace/bun"
 )

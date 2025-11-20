@@ -5,7 +5,7 @@ import (
 	"sync"
 	"time"
 
-	shared_types "github.com/raghavyuva/nixopus-api/internal/types"
+	shared_types "app/internal/types"
 )
 
 // MockOrganizationStore implements the OrganizationRepository interface for testing

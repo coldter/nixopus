@@ -5,7 +5,7 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/raghavyuva/nixopus-api/internal/config"
+	"app/internal/config"
 	"github.com/supertokens/supertokens-golang/supertokens"
 )
 

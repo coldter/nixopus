@@ -4,9 +4,9 @@ import (
 	"net/http"
 
 	"github.com/go-fuego/fuego"
-	"github.com/raghavyuva/nixopus-api/internal/features/notification"
-	"github.com/raghavyuva/nixopus-api/internal/types"
-	"github.com/raghavyuva/nixopus-api/internal/utils"
+	"app/internal/features/notification"
+	"app/internal/types"
+	"app/internal/utils"
 )
 
 func (c *AuthController) SendVerificationEmail(ctx fuego.ContextNoBody) (types.Response, error) {

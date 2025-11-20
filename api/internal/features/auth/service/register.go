@@ -4,11 +4,11 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/raghavyuva/nixopus-api/internal/features/auth/types"
-	"github.com/raghavyuva/nixopus-api/internal/features/auth/utils"
-	"github.com/raghavyuva/nixopus-api/internal/features/logger"
-	organization_types "github.com/raghavyuva/nixopus-api/internal/features/organization/types"
-	shared_types "github.com/raghavyuva/nixopus-api/internal/types"
+	"app/internal/features/auth/types"
+	"app/internal/features/auth/utils"
+	"app/internal/features/logger"
+	organization_types "app/internal/features/organization/types"
+	shared_types "app/internal/types"
 	"github.com/uptrace/bun"
 )
 
