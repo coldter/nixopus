@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"net/http"
 
-	user_storage "github.com/raghavyuva/nixopus-api/internal/features/auth/storage"
-	"github.com/raghavyuva/nixopus-api/internal/types"
+	user_storage "app/internal/features/auth/storage"
+	"app/internal/types"
 	session "github.com/supertokens/supertokens-golang/recipe/session"
 )
 

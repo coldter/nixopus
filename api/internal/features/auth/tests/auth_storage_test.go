@@ -5,8 +5,8 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/raghavyuva/nixopus-api/internal/testutils"
-	shared_types "github.com/raghavyuva/nixopus-api/internal/types"
+	"app/internal/testutils"
+	shared_types "app/internal/types"
 	"github.com/stretchr/testify/assert"
 )
 

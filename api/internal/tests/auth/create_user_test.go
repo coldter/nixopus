@@ -6,9 +6,9 @@ import (
 
 	. "github.com/Eun/go-hit"
 	"github.com/google/uuid"
-	"github.com/raghavyuva/nixopus-api/internal/features/auth/types"
-	"github.com/raghavyuva/nixopus-api/internal/tests"
-	"github.com/raghavyuva/nixopus-api/internal/testutils"
+	"app/internal/features/auth/types"
+	"app/internal/tests"
+	"app/internal/testutils"
 )
 
 func TestCreateUser(t *testing.T) {

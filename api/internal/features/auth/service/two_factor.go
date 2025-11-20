@@ -3,9 +3,9 @@ package service
 import (
 	"time"
 
-	"github.com/raghavyuva/nixopus-api/internal/features/auth/types"
-	"github.com/raghavyuva/nixopus-api/internal/features/logger"
-	shared_types "github.com/raghavyuva/nixopus-api/internal/types"
+	"app/internal/features/auth/types"
+	"app/internal/features/logger"
+	shared_types "app/internal/types"
 	"github.com/xlzd/gotp"
 )
 

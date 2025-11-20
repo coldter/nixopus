@@ -5,10 +5,10 @@ import (
 	"time"
 
 	"github.com/golang-jwt/jwt"
-	"github.com/raghavyuva/nixopus-api/internal/features/auth/types"
-	"github.com/raghavyuva/nixopus-api/internal/features/auth/utils"
-	"github.com/raghavyuva/nixopus-api/internal/features/logger"
-	shared_types "github.com/raghavyuva/nixopus-api/internal/types"
+	"app/internal/features/auth/types"
+	"app/internal/features/auth/utils"
+	"app/internal/features/logger"
+	shared_types "app/internal/types"
 )
 
 // ResetPassword resets a user's password.

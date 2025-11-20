@@ -3,8 +3,8 @@ package tests
 import (
 	"testing"
 
-	"github.com/raghavyuva/nixopus-api/internal/features/auth/types"
-	"github.com/raghavyuva/nixopus-api/internal/testutils"
+	"app/internal/features/auth/types"
+	"app/internal/testutils"
 	"github.com/stretchr/testify/assert"
 )
 

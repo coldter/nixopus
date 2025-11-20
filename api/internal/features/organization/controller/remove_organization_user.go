@@ -4,10 +4,10 @@ import (
 	"net/http"
 
 	"github.com/go-fuego/fuego"
-	"github.com/raghavyuva/nixopus-api/internal/features/logger"
-	"github.com/raghavyuva/nixopus-api/internal/features/organization/types"
-	shared_types "github.com/raghavyuva/nixopus-api/internal/types"
-	"github.com/raghavyuva/nixopus-api/internal/utils"
+	"app/internal/features/logger"
+	"app/internal/features/organization/types"
+	shared_types "app/internal/types"
+	"app/internal/utils"
 )
 
 // TODO: Here we need to make sure when a user is removed from an organization, if no organization is left for the user, we should remove the user from the system.

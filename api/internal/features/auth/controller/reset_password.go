@@ -4,11 +4,11 @@ import (
 	"net/http"
 
 	"github.com/go-fuego/fuego"
-	"github.com/raghavyuva/nixopus-api/internal/features/auth/types"
-	"github.com/raghavyuva/nixopus-api/internal/features/notification"
-	"github.com/raghavyuva/nixopus-api/internal/utils"
+	"app/internal/features/auth/types"
+	"app/internal/features/notification"
+	"app/internal/utils"
 
-	shared_types "github.com/raghavyuva/nixopus-api/internal/types"
+	shared_types "app/internal/types"
 )
 
 func (c *AuthController) ResetPassword(s fuego.ContextWithBody[types.ResetPasswordRequest]) (shared_types.Response, error) {

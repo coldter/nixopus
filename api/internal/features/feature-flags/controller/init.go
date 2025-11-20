@@ -4,11 +4,11 @@ import (
 	"context"
 
 	"github.com/go-fuego/fuego"
-	"github.com/raghavyuva/nixopus-api/internal/cache"
-	"github.com/raghavyuva/nixopus-api/internal/features/feature-flags/service"
-	"github.com/raghavyuva/nixopus-api/internal/features/logger"
-	"github.com/raghavyuva/nixopus-api/internal/types"
-	"github.com/raghavyuva/nixopus-api/internal/utils"
+	"app/internal/cache"
+	"app/internal/features/feature-flags/service"
+	"app/internal/features/logger"
+	"app/internal/types"
+	"app/internal/utils"
 )
 
 type FeatureFlagController struct {

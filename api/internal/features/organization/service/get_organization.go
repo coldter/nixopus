@@ -3,8 +3,8 @@ package service
 import (
 	"database/sql"
 
-	"github.com/raghavyuva/nixopus-api/internal/features/logger"
-	shared_types "github.com/raghavyuva/nixopus-api/internal/types"
+	"app/internal/features/logger"
+	shared_types "app/internal/types"
 
 	"github.com/google/uuid"
 )

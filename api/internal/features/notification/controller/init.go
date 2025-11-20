@@ -6,12 +6,12 @@ import (
 	"io"
 	"net/http"
 
-	"github.com/raghavyuva/nixopus-api/internal/features/logger"
-	"github.com/raghavyuva/nixopus-api/internal/features/notification"
-	"github.com/raghavyuva/nixopus-api/internal/features/notification/service"
-	"github.com/raghavyuva/nixopus-api/internal/features/notification/storage"
-	"github.com/raghavyuva/nixopus-api/internal/features/notification/validation"
-	shared_storage "github.com/raghavyuva/nixopus-api/internal/storage"
+	"app/internal/features/logger"
+	"app/internal/features/notification"
+	"app/internal/features/notification/service"
+	"app/internal/features/notification/storage"
+	"app/internal/features/notification/validation"
+	shared_storage "app/internal/storage"
 )
 
 type NotificationController struct {

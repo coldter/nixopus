@@ -5,7 +5,7 @@ import (
 	"log"
 
 	"github.com/gorilla/websocket"
-	"github.com/raghavyuva/nixopus-api/internal/types"
+	"app/internal/types"
 )
 
 // handleSubscribe handles the subscription to a topic.
@@ -27,7 +27,7 @@ func (s *SocketServer) handleSubscribe(conn *websocket.Conn, msg types.Payload) 
 			}
 		}
 
-		s.SubscribeToTopic(topics(msg.Topic), resourceID, conn)
+		s.SubscribeToTopic(msg.Topic, resourceID, conn)
 		return
 	}
 	s.sendError(conn, "Invalid topic subscription format")
@@ -52,7 +52,7 @@ func (s *SocketServer) handleUnsubscribe(conn *websocket.Conn, msg types.Payload
 			}
 		}
 
-		s.UnsubscribeFromTopic(topics(msg.Topic), resourceID, conn)
+		s.UnsubscribeFromTopic(msg.Topic, resourceID, conn)
 		return
 	}
 
@@ -64,15 +64,15 @@ func (s *SocketServer) handleUnsubscribe(conn *websocket.Conn, msg types.Payload
 // The function takes a topic string and a connection as parameters and
 // stores the connection in the topic map. It is safe to call this function
 // concurrently from multiple goroutines.
-func (s *SocketServer) SubscribeToTopic(topic topics, resourceID string, conn *websocket.Conn) {
+func (s *SocketServer) SubscribeToTopic(topic string, resourceID string, conn *websocket.Conn) {
 	s.topicsMu.Lock()
 	defer s.topicsMu.Unlock()
 	var topicKey string
 
 	if resourceID == "" {
-		topicKey = string(topic)
+		topicKey = topic
 	} else {
-		topicKey = fmt.Sprintf("%s:%s", string(topic), resourceID)
+		topicKey = fmt.Sprintf("%s:%s", topic, resourceID)
 	}
 
 	if _, exists := s.topics[topicKey]; !exists {
@@ -94,15 +94,15 @@ func (s *SocketServer) SubscribeToTopic(topic topics, resourceID string, conn *w
 // The function takes a topic string and a connection as parameters and
 // removes the connection from the topic map. It is safe to call this function
 // concurrently from multiple goroutines.
-func (s *SocketServer) UnsubscribeFromTopic(topic topics, resourceID string, conn *websocket.Conn) {
+func (s *SocketServer) UnsubscribeFromTopic(topic string, resourceID string, conn *websocket.Conn) {
 	s.topicsMu.Lock()
 	defer s.topicsMu.Unlock()
 	var topicKey string
 
 	if resourceID == "" {
-		topicKey = string(topic)
+		topicKey = topic
 	} else {
-		topicKey = fmt.Sprintf("%s:%s", string(topic), resourceID)
+		topicKey = fmt.Sprintf("%s:%s", topic, resourceID)
 	}
 
 	if connections, exists := s.topics[topicKey]; exists {
@@ -126,15 +126,15 @@ func (s *SocketServer) UnsubscribeFromTopic(topic topics, resourceID string, con
 //
 // The function takes a topic string and a payload as parameters and
 // sends the payload to all connections subscribed to the topic.
-func (s *SocketServer) BroadcastToTopic(topic topics, resourceID string, payload interface{}) {
+func (s *SocketServer) BroadcastToTopic(topic string, resourceID string, payload interface{}) {
 	s.topicsMu.RLock()
 	defer s.topicsMu.RUnlock()
 	var topicKey string
 
 	if resourceID == "" {
-		topicKey = string(topic)
+		topicKey = topic
 	} else {
-		topicKey = fmt.Sprintf("%s:%s", string(topic), resourceID)
+		topicKey = fmt.Sprintf("%s:%s", topic, resourceID)
 	}
 
 	if connections, exists := s.topics[topicKey]; exists {

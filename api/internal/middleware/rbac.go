@@ -5,8 +5,8 @@ import (
 	"net/http"
 	"strings"
 
-	appStorage "github.com/raghavyuva/nixopus-api/internal/storage"
-	"github.com/raghavyuva/nixopus-api/internal/utils"
+	appStorage "app/internal/storage"
+	"app/internal/utils"
 
 	"github.com/supertokens/supertokens-golang/recipe/session"
 	"github.com/supertokens/supertokens-golang/recipe/session/claims"

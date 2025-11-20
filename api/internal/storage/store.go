@@ -3,11 +3,9 @@ package storage
 import (
 	"context"
 	"fmt"
-	"log"
 
-	"github.com/raghavyuva/nixopus-api/internal/features/extension/loader"
-	"github.com/raghavyuva/nixopus-api/internal/features/organization/storage"
-	"github.com/raghavyuva/nixopus-api/internal/types"
+	"app/internal/features/organization/storage"
+	"app/internal/types"
 	"github.com/uptrace/bun"
 )
 
@@ -45,31 +43,11 @@ func (s *Store) DropTable(ctx context.Context, model interface{}) error {
 
 func (s *Store) Init(ctx context.Context) error {
 	s.DB.RegisterModel((*types.OrganizationUsers)(nil))
-	s.DB.RegisterModel((*types.Extension)(nil))
-	s.DB.RegisterModel((*types.ExtensionVariable)(nil))
-	s.DB.RegisterModel((*types.ExtensionExecution)(nil))
-	s.DB.RegisterModel((*types.ExecutionStep)(nil))
-
-	// Load extensions from templates directory
-	extensionLoader := loader.NewExtensionLoader(s.DB)
-	if err := extensionLoader.LoadExtensionsFromTemplates(ctx); err != nil {
-		log.Printf("Warning: Failed to load extensions from templates: %v", err)
-	} else {
-		log.Println("Extensions loaded successfully from templates")
-	}
-
 	return nil
 }
 
 func (s *Store) DropAllTables(ctx context.Context) error {
 	models := []interface{}{
-		(*types.ApplicationLogs)(nil),
-		(*types.ApplicationDeploymentStatus)(nil),
-		(*types.ApplicationDeployment)(nil),
-		(*types.ApplicationStatus)(nil),
-		(*types.Application)(nil),
-		(*types.GithubConnector)(nil),
-		(*types.Domain)(nil),
 		(*types.PreferenceItem)(nil),
 		(*types.NotificationPreferences)(nil),
 		(*types.SMTPConfigs)(nil),

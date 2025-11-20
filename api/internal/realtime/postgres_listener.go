@@ -8,8 +8,8 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5"
-	"github.com/raghavyuva/nixopus-api/internal/config"
-	"github.com/raghavyuva/nixopus-api/internal/types"
+	"app/internal/config"
+	"app/internal/types"
 )
 
 type PostgresListener struct {
@@ -146,7 +146,7 @@ func (s *SocketServer) handleNotifications(notificationChan <-chan *PostgresNoti
 			}
 
 			// we will broadcast the message to the topic here so all the clients who are subscribed to the topic will receive the message
-			s.BroadcastToTopic(MonitorApplicationDeployment, resourceID, messageData)
+			s.BroadcastToTopic("monitor_application_deployment", resourceID, messageData)
 		}
 	}
 }

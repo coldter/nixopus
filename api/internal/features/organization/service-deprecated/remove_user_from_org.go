@@ -2,8 +2,8 @@ package service_deprecated
 
 import (
 	"github.com/google/uuid"
-	"github.com/raghavyuva/nixopus-api/internal/features/logger"
-	"github.com/raghavyuva/nixopus-api/internal/features/organization/types"
+	"app/internal/features/logger"
+	"app/internal/features/organization/types"
 )
 
 // RemoveUserFromOrganization removes a user from an organization.

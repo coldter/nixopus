@@ -8,13 +8,13 @@ import (
 
 	"github.com/go-fuego/fuego"
 	"github.com/google/uuid"
-	"github.com/raghavyuva/nixopus-api/internal/features/audit/service"
-	"github.com/raghavyuva/nixopus-api/internal/features/logger"
-	org_types "github.com/raghavyuva/nixopus-api/internal/features/organization/types"
-	"github.com/raghavyuva/nixopus-api/internal/utils"
+	"app/internal/features/audit/service"
+	"app/internal/features/logger"
+	org_types "app/internal/features/organization/types"
+	"app/internal/utils"
 	"github.com/uptrace/bun"
 
-	shared_types "github.com/raghavyuva/nixopus-api/internal/types"
+	shared_types "app/internal/types"
 )
 
 var (

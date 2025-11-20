@@ -1,7 +1,7 @@
 package service_deprecated
 
 import (
-	shared_types "github.com/raghavyuva/nixopus-api/internal/types"
+	shared_types "app/internal/types"
 )
 
 // Deprecated: Use SupertokensGetRoles instead

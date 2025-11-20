@@ -3,10 +3,10 @@ package tests
 import (
 	"testing"
 
-	"github.com/raghavyuva/nixopus-api/internal/features/feature-flags/service"
-	"github.com/raghavyuva/nixopus-api/internal/features/feature-flags/storage"
-	"github.com/raghavyuva/nixopus-api/internal/testutils"
-	"github.com/raghavyuva/nixopus-api/internal/types"
+	"app/internal/features/feature-flags/service"
+	"app/internal/features/feature-flags/storage"
+	"app/internal/testutils"
+	"app/internal/types"
 	"github.com/stretchr/testify/assert"
 )
 

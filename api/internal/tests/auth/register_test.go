@@ -5,10 +5,10 @@ import (
 	"testing"
 
 	. "github.com/Eun/go-hit"
-	"github.com/raghavyuva/nixopus-api/internal/features/auth/types"
-	"github.com/raghavyuva/nixopus-api/internal/tests"
-	"github.com/raghavyuva/nixopus-api/internal/testutils"
-	shared_types "github.com/raghavyuva/nixopus-api/internal/types"
+	"app/internal/features/auth/types"
+	"app/internal/tests"
+	"app/internal/testutils"
+	shared_types "app/internal/types"
 )
 
 func TestSuccessfullyRegister(t *testing.T) {

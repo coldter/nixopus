@@ -4,8 +4,8 @@ import (
 	"net/http"
 
 	"github.com/go-fuego/fuego"
-	"github.com/raghavyuva/nixopus-api/internal/features/logger"
-	shared_types "github.com/raghavyuva/nixopus-api/internal/types"
+	"app/internal/features/logger"
+	shared_types "app/internal/types"
 )
 
 func (c *OrganizationsController) GetOrganizations(f fuego.ContextNoBody) (*shared_types.Response, error) {

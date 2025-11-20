@@ -10,8 +10,8 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	user_storage "github.com/raghavyuva/nixopus-api/internal/features/auth/storage"
-	shared_types "github.com/raghavyuva/nixopus-api/internal/types"
+	user_storage "app/internal/features/auth/storage"
+	shared_types "app/internal/types"
 	"github.com/supertokens/supertokens-golang/recipe/passwordless/plessmodels"
 	"github.com/supertokens/supertokens-golang/recipe/session"
 	"github.com/supertokens/supertokens-golang/recipe/userroles"

@@ -4,8 +4,8 @@ import (
 	"fmt"
 
 	"github.com/google/uuid"
-	"github.com/raghavyuva/nixopus-api/internal/features/logger"
-	"github.com/raghavyuva/nixopus-api/internal/features/notification"
+	"app/internal/features/logger"
+	"app/internal/features/notification"
 )
 
 // UpdatePreference updates a user's notification preference.

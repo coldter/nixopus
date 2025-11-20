@@ -6,12 +6,12 @@ import (
 	"testing"
 
 	"github.com/google/uuid"
-	"github.com/raghavyuva/nixopus-api/internal/features/logger"
-	"github.com/raghavyuva/nixopus-api/internal/features/user/service"
-	"github.com/raghavyuva/nixopus-api/internal/features/user/types"
+	"app/internal/features/logger"
+	"app/internal/features/user/service"
+	"app/internal/features/user/types"
 	"github.com/stretchr/testify/mock"
 
-	shared_types "github.com/raghavyuva/nixopus-api/internal/types"
+	shared_types "app/internal/types"
 )
 
 func TestUpdateUsername(t *testing.T) {

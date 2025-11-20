@@ -1,8 +1,8 @@
 package service
 
 import (
-	"github.com/raghavyuva/nixopus-api/internal/features/auth/types"
-	"github.com/raghavyuva/nixopus-api/internal/features/logger"
+	"app/internal/features/auth/types"
+	"app/internal/features/logger"
 )
 
 // Deprecated: Use SupertokensLogout instead

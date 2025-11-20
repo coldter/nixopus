@@ -1,8 +1,8 @@
 package service
 
 import (
-	"github.com/raghavyuva/nixopus-api/internal/features/logger"
-	"github.com/raghavyuva/nixopus-api/internal/features/organization/types"
+	"app/internal/features/logger"
+	"app/internal/features/organization/types"
 )
 
 // GetOrganizationCount returns the count of organizations for a given user.

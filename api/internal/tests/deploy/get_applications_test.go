@@ -5,8 +5,8 @@ import (
 	"testing"
 
 	. "github.com/Eun/go-hit"
-	"github.com/raghavyuva/nixopus-api/internal/tests"
-	"github.com/raghavyuva/nixopus-api/internal/testutils"
+	"app/internal/tests"
+	"app/internal/testutils"
 )
 
 func TestGetApplications(t *testing.T) {

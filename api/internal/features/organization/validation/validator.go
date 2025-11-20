@@ -7,8 +7,8 @@ import (
 	"unicode/utf8"
 
 	"github.com/google/uuid"
-	"github.com/raghavyuva/nixopus-api/internal/features/organization/storage"
-	"github.com/raghavyuva/nixopus-api/internal/features/organization/types"
+	"app/internal/features/organization/storage"
+	"app/internal/features/organization/types"
 )
 
 const (

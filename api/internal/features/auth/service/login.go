@@ -3,9 +3,9 @@ package service
 import (
 	"time"
 
-	"github.com/raghavyuva/nixopus-api/internal/features/auth/types"
-	"github.com/raghavyuva/nixopus-api/internal/features/auth/utils"
-	"github.com/raghavyuva/nixopus-api/internal/features/logger"
+	"app/internal/features/auth/types"
+	"app/internal/features/auth/utils"
+	"app/internal/features/logger"
 	"golang.org/x/crypto/bcrypt"
 )
 

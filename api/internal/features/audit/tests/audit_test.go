@@ -5,10 +5,10 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/raghavyuva/nixopus-api/internal/features/audit/service"
-	"github.com/raghavyuva/nixopus-api/internal/features/logger"
-	"github.com/raghavyuva/nixopus-api/internal/testutils"
-	"github.com/raghavyuva/nixopus-api/internal/types"
+	"app/internal/features/audit/service"
+	"app/internal/features/logger"
+	"app/internal/testutils"
+	"app/internal/types"
 	"github.com/stretchr/testify/assert"
 )
 

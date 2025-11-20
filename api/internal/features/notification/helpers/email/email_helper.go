@@ -12,10 +12,10 @@ import (
 	"net/smtp"
 
 	"github.com/google/uuid"
-	"github.com/raghavyuva/nixopus-api/internal/config"
-	"github.com/raghavyuva/nixopus-api/internal/features/notification/helpers/preferences"
-	"github.com/raghavyuva/nixopus-api/internal/types"
-	shared_types "github.com/raghavyuva/nixopus-api/internal/types"
+	"app/internal/config"
+	"app/internal/features/notification/helpers/preferences"
+	"app/internal/types"
+	shared_types "app/internal/types"
 	"github.com/uptrace/bun"
 )
 

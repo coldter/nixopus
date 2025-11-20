@@ -2,8 +2,8 @@ package service
 
 import (
 	"github.com/google/uuid"
-	"github.com/raghavyuva/nixopus-api/internal/features/logger"
-	"github.com/raghavyuva/nixopus-api/internal/features/organization/types"
+	"app/internal/features/logger"
+	"app/internal/features/organization/types"
 )
 
 // DeleteOrganization deletes an organization by its ID.

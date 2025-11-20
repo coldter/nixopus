@@ -6,9 +6,9 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	audit_storage "github.com/raghavyuva/nixopus-api/internal/features/audit/storage"
-	"github.com/raghavyuva/nixopus-api/internal/features/logger"
-	"github.com/raghavyuva/nixopus-api/internal/types"
+	audit_storage "app/internal/features/audit/storage"
+	"app/internal/features/logger"
+	"app/internal/types"
 	"github.com/uptrace/bun"
 )
 

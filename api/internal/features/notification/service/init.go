@@ -3,9 +3,9 @@ package service
 import (
 	"context"
 
-	"github.com/raghavyuva/nixopus-api/internal/features/logger"
-	"github.com/raghavyuva/nixopus-api/internal/features/notification/storage"
-	shared_storage "github.com/raghavyuva/nixopus-api/internal/storage"
+	"app/internal/features/logger"
+	"app/internal/features/notification/storage"
+	shared_storage "app/internal/storage"
 )
 
 type NotificationService struct {

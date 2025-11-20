@@ -8,8 +8,8 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/raghavyuva/nixopus-api/internal/features/notification"
-	shared_types "github.com/raghavyuva/nixopus-api/internal/types"
+	"app/internal/features/notification"
+	shared_types "app/internal/types"
 	"github.com/uptrace/bun"
 	"golang.org/x/net/context"
 )

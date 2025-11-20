@@ -6,12 +6,12 @@ import (
 	"strings"
 
 	"github.com/go-fuego/fuego"
-	"github.com/raghavyuva/nixopus-api/internal/features/logger"
-	"github.com/raghavyuva/nixopus-api/internal/features/organization/types"
-	"github.com/raghavyuva/nixopus-api/internal/features/organization/validation"
+	"app/internal/features/logger"
+	"app/internal/features/organization/types"
+	"app/internal/features/organization/validation"
 	"github.com/supertokens/supertokens-golang/recipe/passwordless"
 
-	shared_types "github.com/raghavyuva/nixopus-api/internal/types"
+	shared_types "app/internal/types"
 )
 
 func (c *OrganizationsController) customizeInviteLink(inviteLink string, orgID string, email string, role string) string {

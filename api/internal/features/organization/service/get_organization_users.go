@@ -2,10 +2,10 @@ package service
 
 import (
 	"github.com/google/uuid"
-	"github.com/raghavyuva/nixopus-api/internal/features/logger"
-	"github.com/raghavyuva/nixopus-api/internal/features/organization/types"
-	"github.com/raghavyuva/nixopus-api/internal/features/supertokens"
-	shared_types "github.com/raghavyuva/nixopus-api/internal/types"
+	"app/internal/features/logger"
+	"app/internal/features/organization/types"
+	"app/internal/features/supertokens"
+	shared_types "app/internal/types"
 )
 
 // GetOrganizationUsersWithRoles fetches the users for a given organization with their roles and permissions from SuperTokens.

@@ -6,9 +6,9 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/raghavyuva/nixopus-api/internal/features/notification"
+	"app/internal/features/notification"
 
-	shared_types "github.com/raghavyuva/nixopus-api/internal/types"
+	shared_types "app/internal/types"
 )
 
 func (s *NotificationService) CreateWebhookConfig(ctx context.Context, req *notification.CreateWebhookConfigRequest, userID uuid.UUID, organizationID uuid.UUID) (*shared_types.WebhookConfig, error) {

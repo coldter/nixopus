@@ -4,8 +4,8 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/raghavyuva/nixopus-api/internal/features/logger"
-	"github.com/raghavyuva/nixopus-api/internal/features/user/types"
+	"app/internal/features/logger"
+	"app/internal/features/user/types"
 )
 
 // Existing function that needs to be updated

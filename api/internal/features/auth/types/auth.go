@@ -5,7 +5,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	shared_types "github.com/raghavyuva/nixopus-api/internal/types"
+	shared_types "app/internal/types"
 )
 
 type AuthResponse struct {

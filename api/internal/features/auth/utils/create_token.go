@@ -4,7 +4,7 @@ import (
 	"time"
 
 	"github.com/golang-jwt/jwt"
-	"github.com/raghavyuva/nixopus-api/internal/types"
+	"app/internal/types"
 )
 
 // createToken generates a JWT token for the given email.

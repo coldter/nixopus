@@ -5,9 +5,9 @@ import (
 	"fmt"
 
 	"github.com/google/uuid"
-	"github.com/raghavyuva/nixopus-api/internal/features/feature-flags/storage"
-	"github.com/raghavyuva/nixopus-api/internal/features/logger"
-	"github.com/raghavyuva/nixopus-api/internal/types"
+	"app/internal/features/feature-flags/storage"
+	"app/internal/features/logger"
+	"app/internal/types"
 )
 
 type FeatureFlagService struct {

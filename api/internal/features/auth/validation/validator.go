@@ -9,9 +9,9 @@ import (
 	"unicode/utf8"
 
 	"github.com/google/uuid"
-	"github.com/raghavyuva/nixopus-api/internal/features/auth/types"
+	"app/internal/features/auth/types"
 
-	shared_types "github.com/raghavyuva/nixopus-api/internal/types"
+	shared_types "app/internal/types"
 )
 
 const (
